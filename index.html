@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVHEAD - Digital Performance Magazine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #050508;
+            --bg-card: #0d0e12;
+            --accent: #ff3e3e;
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --border: #1e2028;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- HERO HEADER MAGAZINE COVER --- */
+        header {
+            position: relative;
+            height: 70vh;
+            display: flex;
+            align-items: flex-end;
+            padding: 40px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(5,5,8,0.2) 0%, rgba(5,5,8,1) 100%), #12131a;
+        }
+
+        .cover-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(3.5rem, 8vw, 7.5rem);
+            font-weight: 800;
+            line-height: 0.85;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #fff 30%, #475569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .issue-tag {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        /* --- NAVIGATION / FILTER BAR --- */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            padding: 20px 40px;
+            background: #090a0d;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--accent);
+            color: var(--text-main);
+            background: rgba(255, 62, 62, 0.05);
+        }
+
+        /* --- MAGAZINE MAIN CONTAINER --- */
+        main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            padding: 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 1024px) {
+            main {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* --- ARTICLES GRID GALLERY --- */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 640px) {
+            .articles-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .article-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            border-color: #334155;
+        }
+
+        .card-img-placeholder {
+            height: 220px;
+            background: #161822;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .card-img-placeholder::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .article-card:hover .card-img-placeholder::after { opacity: 1; }
+
+        .card-body { padding: 24px; }
+        .card-category {
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+        .card-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+        }
+        .card-excerpt { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* --- INTERACTIVE BLUEPRINT PANEL --- */
+        .spec-sidebar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .spec-header h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; margin-bottom: 4px; }
+        .spec-chassis { color: var(--accent); font-weight: bold; font-size: 0.85rem; margin-bottom: 20px; }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+        .spec-label { color: var(--text-muted); }
+        .spec-value { font-weight: bold; color: #fff; }
+
+        /* --- RADAR/PERFORMANCE CANVAS GRAPH --- */
+        .canvas-container {
+            margin-top: 25px;
+            background: #050508;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        canvas { display: block; width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="issue-tag">Vol. 04 // Interactive Edition</div>
+        <h1 class="cover-title">REVHEAD<br>MAGAZINE</h1>
+    </header>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterArticles('all')">All Features</button>
+        <button class="filter-btn" onclick="filterArticles('jdm')">JDM Legends</button>
+        <button class="filter-btn" onclick="filterArticles('wagons')">Performance Wagons</button>
+        <button class="filter-btn" onclick="filterArticles('sleepers')">Sleeper Builds</button>
+    </div>
+
+    <main>
+        <section class="articles-grid" id="articlesGrid">
+            </section>
+
+        <aside class="spec-sidebar">
+            <div class="spec-header">
+                <h2 id="specTitle">Select a Car</h2>
+                <div class="spec-chassis" id="specChassis">CHASSIS PROFILE</div>
+            </div>
+            <div id="specDataList">
+                <div class="spec-row"><span class="spec-label">Engine Architecture</span><span class="spec-value" id="specEngine">-</span></div>
+                <div class="spec-row"><span class="spec-label">Power Output</span><span class="spec-value" id="specPower">-</span></div>
+                <div class="spec-row"><span class="spec-label">Drivetrain Configuration</span><span class="spec-value" id="specDrive">-</span></div>
+                <div class="spec-row"><span class="spec-label">Estimated Valuation</span><span class="spec-value" id="specPrice">-</span></div>
+            </div>
+            <div class="canvas-container">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px; text-transform:uppercase; font-weight:bold;">Performance Distribution Metrics</div>
+                <canvas id="metricsChart" width="300" height="150"></canvas>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        // --- MAGAZINE EDITORIAL DATA ARCHIVE ---
+        const featureArticles = [
+            {
+                id: "evo9",
+                category: "wagons",
+                title: "Lancer Evolution IX Wagon (CT9W)",
+                excerpt: "The ultimate cross-functional execution. Blending legendary 4G63 turbo power with a daily-driver performance long-roof body style.",
+                chassis: "CT9W // JDM Limited Edition",
+                engine: "2.0L Turbocharged 4G63 MIVEC",
+                power: "286 BHP / 392 Nm Torque",
+                drivetrain: "Super All-Wheel Control (S-AWC)",
+                priceKsh: 5850000, // Estimated collection value in KSh
+                metrics: [85, 90, 92, 75] // Speed, Acceleration, Handling, Weight Profile
+            },
+            {
+                id: "r34",
+                category: "jdm",
+                title: "Skyline GT-R V-Spec II",
+                excerpt: "Unpacking the technical prowess of the RB26DETT powertrain platform and its legacy across the global car scene.",
+                chassis: "BNR34 // High-Performance Heritage",
+                engine: "2.6L Twin-Turbocharged RB26DETT inline-6",
+                power: "320 BHP / 392 Nm Torque",
+                drivetrain: "ATTESA E-TS Pro AWD System",
+                priceKsh: 26000000, 
+                metrics: [92, 88, 95, 65]
+            },
+            {
+                id: "stagea",
+                category: "sleepers",
+                title: "Nissan Stagea 260RS Autech",
+                excerpt: "A standard family wagon on the outside, a fire-breathing Skyline GT-R heart hidden underneath. The definition of a sleeper.",
+                chassis: "WGNC34 // Sleeper Estate Variant",
+                engine: "2.6L Twin-Turbocharged RB26DETT",
+                power: "276 BHP / 368 Nm Torque",
+                drivetrain: "AWD Manual transmission configuration",
+                priceKsh: 4550000,
+                metrics: [88, 85, 80, 50]
+            },
+            {
+                id: "chaser",
+                category: "jdm",
+                title: "Toyota Chaser JZX100 Tourer V",
+                excerpt: "The 1JZ-GTE powered executive sedan that conquered the drifting world while maintaining a quiet, four-door appearance.",
+                chassis: "JZX100 // Drift Icon",
+                engine: "2.5L Turbocharged 1JZ-GTE VVTi Single Turbo",
+                power: "280 BHP / 379 Nm Torque",
+                drivetrain: "Rear-Wheel Drive (RWD)",
+                priceKsh: 3250000,
+                metrics: [82, 84, 89, 70]
+            }
+        ];
+
+        // --- RENDER TIMELINE GRID PIPELINE ---
+        function loadGrid(filterMode = "all") {
+            const container = document.getElementById('articlesGrid');
+            container.innerHTML = "";
+
+            const targetSelection = filterMode === "all" ? featureArticles : featureArticles.filter(a => a.category === filterMode);
+
+            targetSelection.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "article-card";
+                card.onclick = () => loadSpecPanel(item.id);
+                
+                card.innerHTML = `
+                    <div class="card-img-placeholder">
+                        [ ${item.id.toUpperCase()} SPEC VIEW ]
+                    </div>
+                    <div class="card-body">
+                        <div class="card-category">${item.category}</div>
+                        <h3 class="card-title">${item.title}</h3>
+                        <p class="card-excerpt">${item.excerpt}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterArticles(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${category}'`));
+            });
+            loadGrid(category);
+        }
+
+        // --- SPEC PANEL RENDER & GRAPH DRAW ENGINE ---
+        function loadSpecPanel(id) {
+            const item = featureArticles.find(a => a.id === id);
+            if (!item) return;
+
+            document.getElementById('specTitle').textContent = item.title;
+            document.getElementById('specChassis').textContent = item.chassis;
+            document.getElementById('specEngine').textContent = item.engine;
+            document.getElementById('specPower').textContent = item.power;
+            document.getElementById('specDrive').textContent = item.drivetrain;
+            
+            // Render price directly converted to Kenyan Shillings format
+            document.getElementById('specPrice').textContent = "KSh " + item.priceKsh.toLocaleString();
+
+            renderGraphCanvas(item.metrics);
+        }
+
+        function renderGraphCanvas(metricsArray) {
+            const canvas = document.getElementById('metricsChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Reset and wipe canvas element frame buffer
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const barLabels = ["Speed", "Accel", "Handling", "Weight"];
+            const paddingLeft = 70;
+            const rowSpacing = 30;
+            const maxBarWidth = 200;
+
+            metricsArray.forEach((metricVal, idx) => {
+                const currentY = 20 + (idx * rowSpacing);
+                
+                // Render label headers
+                ctx.fillStyle = "#64748b";
+                ctx.font = "12px sans-serif";
+                ctx.fillText(barLabels[idx], 10, currentY + 12);
+
+                // Background track bars
+                ctx.fillStyle = "#161822";
+                ctx.fillRect(paddingLeft, currentY, maxBarWidth, 16);
+
+                // Foreground active metrics data bars
+                const calculatedFillWidth = (metricVal / 100) * maxBarWidth;
+                ctx.fillStyle = "#ff3e3e";
+                ctx.fillRect(paddingLeft, currentY, calculatedFillWidth, 16);
+
+                // Numeric string readout rendering
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 11px sans-serif";
+                ctx.fillText(metricVal, paddingLeft + calculatedFillWidth - 25, currentY + 12);
+            });
+        }
+
+        // --- INITIAL BOOT SYSTEM ---
+        loadGrid("all");
+        // Initialize with default load configuration for first entry array item
+        loadSpecPanel(featureArticles[0].id);
+    </script>
+</body>
+</html>
